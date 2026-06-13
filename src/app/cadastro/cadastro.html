@@ -1,0 +1,75 @@
+<div class="card-frm" fxLayout="row" fxFlexAlign="center">
+  <div fxLayout="column" fxFlex="49%">
+    <form [formGroup]="form" class="mt-60" (ngSubmit)="post()">
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>Dados Pessoais</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div fxLayout="row" fxLayoutAlign="start" fxLayoutGap="16px" >
+            <mat-form-field class="full-width">
+              <mat-label>Nome: </mat-label>
+              <input matInput type="text" formControlName="nome" [errorStateMatcher]="esMatcher" />
+              <mat-error>{{ errorMessage('nome') }}</mat-error>
+            </mat-form-field>
+          </div>
+          <div fxLayout="row" fxLayoutAlign="start" fxLayoutGap="16px" >
+            <mat-form-field class="full-width">
+              <mat-label>E-mail: </mat-label>
+              <input matInput type="text" formControlName="email" [errorStateMatcher]="esMatcher" />
+              <mat-error>{{ errorMessage('email') }}</mat-error>
+            </mat-form-field>
+          </div>
+          <div fxLayout="row" fxLayoutAlign="start" fxLayoutGap="16px" >
+            <mat-form-field class="full-width" fxFlex="310px">
+              <mat-label>CPF: </mat-label>
+              <input matInput type="text" mask="000.000.000-00" formControlName="cpf" [errorStateMatcher]="esMatcher" />
+              <mat-error>{{ errorMessage('cpf') }}</mat-error>
+            </mat-form-field>
+      
+            <mat-form-field class="full-width" fxFlex="310px">
+              <mat-label>Data Nacimento: </mat-label>
+              <input matInput type="date" formControlName="dataNascimentoAsString" [errorStateMatcher]="esMatcher" />
+              <mat-error>{{ errorMessage('dataNascimentoAsString') }}</mat-error>
+            </mat-form-field>
+          </div>
+          <div fxLayout="row" fxLayoutAlign="start" fxLayoutGap="16px" >
+            <mat-form-field class="full-width" fxFlex="210px">
+              <mat-label>UF: </mat-label>
+              <input type="text" matInput formControlName="uf" [matAutocomplete]="autoEstado">
+              <mat-autocomplete #autoEstado="matAutocomplete"
+                [displayWith]="displayFn" (optionSelected)="onUFOptionSelected($event)">
+                @let estados = filteredEstados | async;
+                @for (e of estados; track $index) {
+                  <mat-option [value]="e">{{ e.nome }}</mat-option>
+                }
+              </mat-autocomplete>
+              <mat-error>{{ errorMessage('uf') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field class="full-width">
+              <mat-label>Municípios: </mat-label>
+              <input matInput formControlName="municipio" [matAutocomplete]="autoMunicipio">
+              <mat-autocomplete #autoMunicipio="matAutocomplete" [displayWith]="displayFn">
+                @let municipios = filteredMunicipios | async;
+                @for (m of municipios; track $index) {
+                  <mat-option [value]="m">{{ m.nome }}</mat-option>
+                }
+              </mat-autocomplete>
+              <mat-error>{{ errorMessage('municipio') }}</mat-error>
+            </mat-form-field>
+          </div>
+        </mat-card-content>
+        <mat-card-actions>
+          <button mat-flat-button color="primary">
+            <mat-icon>{{ isEditing ? 'refresh' : 'add' }}</mat-icon>
+            {{ isEditing ? 'Atualizar' : 'Adicionar' }}
+          </button>
+          <button type="button" mat-flat-button color="accent" class="ml-10" (click)="clear()">
+            <mat-icon>backspace</mat-icon>
+            Limpar
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    </form>
+  </div>
+</div>
