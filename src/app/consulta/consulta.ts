@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FlexLayoutModule } from "@angular/flex-layout";
 import { MatCardModule } from "@angular/material/card";
@@ -12,6 +12,7 @@ import { IClienteData } from '../models/interfaces/icliente-data';
 import { MatTableModule, MatTableDataSource } from '@angular/material/table';
 import { Router } from '@angular/router';
 import { SnackBarService } from '../services/snackbar/snackbar-service';
+import { MatPaginator, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 
 class PesquisaForm {
   edtPesquisa!: FormControl<string>;
@@ -27,6 +28,7 @@ class PesquisaForm {
     MatIconModule,
     MatButtonModule,
     MatTableModule,
+    MatPaginatorModule,
     CommonModule,
     ReactiveFormsModule
 ],
@@ -44,6 +46,10 @@ export class Consulta implements OnInit {
   listaClientes!: IClienteData[];
   dataSource!: MatTableDataSource<IClienteData>;
   form!: FormGroup<PesquisaForm>;
+  
+  pageSizeOptions = [5, 10, 20];
+
+  @ViewChild(MatPaginator) paginator!: MatPaginator;
 
   constructor(){}
 
@@ -57,6 +63,10 @@ export class Consulta implements OnInit {
 
   confirmDelete(cliente: IClienteData): boolean {
     return this.deletingIds.has(cliente.id!);
+  }
+
+  countClientes(): number {
+    return this.listaClientes.length;
   }
 
   delete(cliente: IClienteData) {
@@ -77,21 +87,38 @@ export class Consulta implements OnInit {
     );
   }
 
+  getIndex(index: number): number {
+    const pageIndex = this.paginator?.pageIndex ?? 0;
+    const pageSize = this.paginator?.pageSize ?? this.pageSizeOptions[0];
+    
+    return (pageIndex * pageSize) + index + 1;
+  }
+
+  ngAfterViewInit() {
+    this.dataSource.paginator = this.paginator;
+    this.changeLabelPaginator();
+  }
+
   ngOnInit() {
     this.form = this.buildForm();
     this.loadData();
-    this.dataSource = new MatTableDataSource(this.listaClientes);
+  }
+
+  onPageChange(event: PageEvent) {
+    // this.paginator
   }
 
   search() {
-    this.listaClientes = this
+    const result = this
       .service
       .findByName(this.form.controls.edtPesquisa.value);   
       
+    this.dataSource.data = result;
     this.deletingIds.clear();
   }
 
   //métodos privados
+  
   private deletingIds = new Set<string>();
 
   private buildForm(): FormGroup<PesquisaForm> {
@@ -100,8 +127,30 @@ export class Consulta implements OnInit {
       });
   }
 
+  private changeLabelPaginator() {
+    if (!this.paginator)
+      return;
+
+    const intl = this.paginator._intl;
+
+    intl.itemsPerPageLabel = 'Itens por página';
+    intl.firstPageLabel = 'Primeira página';
+    intl.lastPageLabel = 'Última página';
+    intl.nextPageLabel = 'Próxima página';
+    intl.previousPageLabel = 'Página anterior';
+
+    intl.getRangeLabel = (page: number, pageSize: number, length: number) => {
+      if (length === 0) return 'Nenhum resultado';
+      const start = page * pageSize + 1;
+      const end = Math.min((page + 1) * pageSize, length);
+      return `${start} - ${end} de ${length}`;
+    };
+  }
+
   private loadData() {
-    this.listaClientes = this.service.allList();
+    this.listaClientes = this.service.allList(); 
+    this.dataSource = new MatTableDataSource(this.listaClientes);
+    this.dataSource.paginator = this.paginator;
   }
 
   private openSnackBar() {

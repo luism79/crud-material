@@ -1,6 +1,6 @@
 <div fxLayout="row" fxLayoutAlign="center">
   <div fxLayout="column" fxFlex="75%">
-    <form [formGroup]="form" class="mt-60" (ngSubmit)="search()">
+    <form [formGroup]="form" class="mt-20" (ngSubmit)="search()">
       <mat-card>
         <mat-card-header>
           <mat-card-title>Consulta</mat-card-title>
@@ -37,10 +37,10 @@
         </mat-card-title>
       </mat-card-header>
       <mat-card-content>
-        <table mat-table [dataSource]="listaClientes">
+        <table mat-table [dataSource]="dataSource">
           <ng-container matColumnDef="nro">
             <th mat-header-cell *matHeaderCellDef>Nro.</th>
-            <td mat-cell *matCellDef="let row; let i = index;">{{i + 1}}</td>
+            <td mat-cell *matCellDef="let row; let i = index;">{{ getIndex(i) }}</td>
           </ng-container>
           <ng-container matColumnDef="nome">
             <th mat-header-cell *matHeaderCellDef>Nome</th>
@@ -82,7 +82,14 @@
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
           <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
         </table>
+        <mat-paginator [pageSizeOptions]="pageSizeOptions"
+                       [length]="dataSource.data.length"
+                       [showFirstLastButtons]="true"
+                       (page)="onPageChange($event)">
+
+        </mat-paginator>
       </mat-card-content>
     </mat-card>
   </div>
 </div>
+<footer class="footer-spacer"></footer>
